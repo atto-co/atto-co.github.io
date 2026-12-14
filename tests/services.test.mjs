@@ -19,3 +19,14 @@ test('service catalog does not introduce remote scripts or embedded runtimes', (
   assert.doesNotMatch(html, /<script\b|<iframe\b|javascript:/i);
   assert.match(html, /default-src 'none'/);
 });
+
+test('capability section does not certify unreleased or declaration-only execution', () => {
+  assert.match(html, /aria-labelledby="capability-heading"/);
+  assert.match(html, /Class and enum execution: not certified by AttoCo/);
+  assert.match(html, /Actor declarations alone do not demonstrate actor construction, scheduling, isolation or lifecycle execution/);
+  assert.match(html, /not a hosted compiler API/);
+  assert.match(html, /no production catalog claim/);
+  assert.match(html, /no public provider endpoint or credit availability claim/);
+  assert.ok(html.includes('href="./play/"'));
+  assert.doesNotMatch(html, /<form|<iframe|<script/i);
+});
