@@ -34,7 +34,7 @@ test('one exact immutable redirect to the canonical HTTPS playground', () => {
 });
 
 test('navigation stays out of AttoCo JS and never posts user source', () => {
-  assert.doesNotMatch(html, /<script\b|<iframe\b|<form\b|\bon(?:load|click|error)\s*=|javascript:/i);
+  assert.doesNotMatch(html, /<script\b|<iframe\b|<form\b|<object\b|<embed\b|\bon(?:load|click|error)\s*=|javascript:/i);
   assert.doesNotMatch(html, /\b(fetch|XMLHttpRequest|sendBeacon)\s*\(/i);
   const hrefs = [...html.matchAll(/<a\s+[^>]*href="([^"]+)"[^>]*>/gi)];
   assert.equal(hrefs.length, 1);
@@ -68,5 +68,17 @@ test('redirect contract rejects target or policy relaxation (mutation controls)'
     const hasDenyDefault = bad.includes("default-src 'none'");
     const hasSafeLink = bad.includes('rel="noopener noreferrer"');
     assert.equal(hasExactTarget && hasDenyDefault && hasSafeLink, false);
+  }
+});
+
+// Preserve the older handoff-hardening PR's object/embed regression without
+// reverting the stronger current policy or the existing no-source-upload copy.
+test('object and embed elements are absent from the static handoff', () => {
+  const activeElement = /<(?:object|embed)\b/i;
+  assert.doesNotMatch(html, activeElement);
+  for (const tag of ['<object data="https://example.invalid/x"></object>', '<embed src="https://example.invalid/x">']) {
+    const mutated = html.replace('</main>', tag + '</main>');
+    assert.notEqual(mutated, html);
+    assert.match(mutated, activeElement);
   }
 });
